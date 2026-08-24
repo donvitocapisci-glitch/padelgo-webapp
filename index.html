@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PadelGo — Reserva tu pista</title>
+<meta name="description" content="Reserva pistas de pádel en tu club en segundos.">
+<meta name="theme-color" content="#12321f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="stage">
+  <div class="intro">
+    <h1>PadelGo</h1>
+    <p>Reserva tu pista en segundos. Datos y pagos reales — instala la app en tu móvil desde el menú del navegador ("Añadir a pantalla de inicio").</p>
+    <div class="role-switch">
+      <button id="btn-role-player" class="active" onclick="setRole('player')">📱 Vista jugador</button>
+      <button id="btn-role-admin" onclick="setRole('admin')">🏢 Vista club</button>
+    </div>
+    <div class="badge-note" id="connStatus">🔄 Conectando con el servidor…</div>
+  </div>
+
+  <!-- PLAYER PHONE -->
+  <div class="phone" id="phoneWrap">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">PG</div>
+          <div class="name">PadelGo</div>
+        </div>
+        <div class="subtitle" id="topSubtitle">Encuentra y reserva tu pista</div>
+      </div>
+      <div class="content" id="content"><div class="spinner"></div></div>
+      <div class="bottom-nav">
+        <button class="nav-btn active" data-tab="home" onclick="goTab('home')"><span class="ic">🏠</span>Inicio</button>
+        <button class="nav-btn" data-tab="book" onclick="goTab('book')"><span class="ic">📅</span>Reservar</button>
+        <button class="nav-btn" data-tab="bookings" onclick="goTab('bookings')"><span class="ic">🎾</span>Mis reservas</button>
+        <button class="nav-btn" data-tab="profile" onclick="goTab('profile')"><span class="ic">👤</span>Perfil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div class="admin-panel" id="adminPanel" style="display:none;">
+    <div class="admin-header">
+      <div>
+        <div class="h-name" id="adminClubName">Panel del club</div>
+        <div class="h-sub" id="adminDate"></div>
+      </div>
+      <div style="font-size:22px;">🎾</div>
+    </div>
+    <div class="admin-body" id="adminBody"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

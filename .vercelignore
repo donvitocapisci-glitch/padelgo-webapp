@@ -1,0 +1,7 @@
+node_modules
+test-api.js
+test-e2e.js
+gen_icons.py
+js/config.local-test.js
+shot_*.png
+*.pyc
