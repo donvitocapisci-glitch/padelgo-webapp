@@ -1,9 +1,17 @@
-// Service Worker de PadelGo — cachea solo el "esqueleto" de la app
+// Service Worker de PadelGo — cachea el "esqueleto" de la app
 // (HTML/CSS/JS/iconos) para que abra al instante e instale como PWA.
 // Los datos reales (Supabase, Stripe) siempre van a la red: nunca
 // se sirven desde caché, para no mostrar disponibilidad desactualizada.
-
-const CACHE_NAME = 'padelgo-shell-v1';
+//
+// IMPORTANTE: el esqueleto usa estrategia "red primero, caché de
+// respaldo": cada vez que hay conexión, se pide la versión más nueva
+// al servidor (y se guarda en caché); la copia guardada solo se usa
+// si no hay internet. Así, cuando subimos una actualización, se ve
+// enseguida sin que el usuario tenga que borrar datos del navegador.
+//
+// CACHE_NAME cambia cada vez que se sube una actualización de la app
+// para forzar a borrar cualquier caché antigua que quedase por medio.
+const CACHE_NAME = 'padelgo-shell-v2';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -28,9 +36,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -43,12 +50,10 @@ self.addEventListener('fetch', (event) => {
   if (isDynamic || event.request.method !== 'GET') return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).then((resp) => {
-        const copy = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(()=>{});
-        return resp;
-      }).catch(() => cached);
-    })
+    fetch(event.request).then((resp) => {
+      const copy = resp.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(()=>{});
+      return resp;
+    }).catch(() => caches.match(event.request))
   );
 });
